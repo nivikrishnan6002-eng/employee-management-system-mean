@@ -1,0 +1,8 @@
+node_modules/
+frontend/employee-management/node_modules/
+frontend/employee-management/dist/
+.env
+.DS_Store
+*.log
+
+**/.angular/

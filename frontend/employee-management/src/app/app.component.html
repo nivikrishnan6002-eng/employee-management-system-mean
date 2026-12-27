@@ -1,0 +1,128 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">E</div>
+      <div><strong>EmployWise</strong><small>WORKFORCE PORTAL</small></div>
+    </div>
+    <div class="nav-caption">WORKSPACE</div>
+    <div class="nav-link selected"><span>▦</span> Dashboard</div>
+    <div class="nav-link"><span>♙</span> Employees</div>
+    <div class="nav-link"><span>▤</span> Departments</div>
+    <div class="nav-caption second">PREFERENCES</div>
+    <div class="nav-link"><span>⚙</span> Settings</div>
+    <div class="profile">
+      <div class="profile-avatar">AD</div>
+      <div><strong>Administrator</strong><small>HR Manager</small></div>
+      <span class="profile-dots">•••</span>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div><div class="eyebrow">OVERVIEW</div><h1>Employee Dashboard</h1>
+        <p>Welcome back! Here's what's happening with your team.</p></div>
+      <button class="primary-btn" (click)="openAddForm()"><span>＋</span> Add Employee</button>
+    </header>
+
+    <div class="notice success" *ngIf="message">✓ {{ message }}</div>
+    <div class="notice error" *ngIf="error && !showForm">! {{ error }}</div>
+
+    <section class="stat-grid">
+      <article class="stat-card">
+        <div class="stat-top"><span class="stat-icon purple">♙</span><span class="stat-trend">LIVE</span></div>
+        <div class="stat-label">Total Employees</div><div class="stat-value">{{ employees.length }}</div>
+        <div class="stat-foot">People in your organization</div>
+      </article>
+      <article class="stat-card">
+        <div class="stat-top"><span class="stat-icon blue">▦</span><span class="stat-trend">TEAMS</span></div>
+        <div class="stat-label">Departments</div><div class="stat-value">{{ departmentCount }}</div>
+        <div class="stat-foot">Departments represented</div>
+      </article>
+      <article class="stat-card">
+        <div class="stat-top"><span class="stat-icon orange">₹</span><span class="stat-trend">MONTHLY</span></div>
+        <div class="stat-label">Monthly Payroll</div>
+        <div class="stat-value payroll">{{ totalSalary | currency:'INR':'symbol':'1.0-0' }}</div>
+        <div class="stat-foot">Combined employee salaries</div>
+      </article>
+    </section>
+
+    <section class="directory-card">
+      <div class="directory-heading">
+        <div><h2>Employee Directory</h2><p>Manage, search and update your team members.</p></div>
+        <span class="count-pill">{{ filteredEmployees.length }} RECORDS</span>
+      </div>
+      <div class="toolbar">
+        <div class="search-box"><span>⌕</span>
+          <input type="search" placeholder="Search name, employee ID or email..." [(ngModel)]="searchText">
+        </div>
+        <select aria-label="Filter by department" [(ngModel)]="selectedDepartment">
+          <option value="All">All Departments</option>
+          <option *ngFor="let department of departments" [value]="department">{{ department }}</option>
+        </select>
+      </div>
+
+      <div class="loading" *ngIf="loading">Loading employee records...</div>
+      <div class="table-wrap" *ngIf="!loading">
+        <table>
+          <thead><tr>
+            <th>EMPLOYEE</th><th>EMPLOYEE ID</th><th>DEPARTMENT</th>
+            <th>DESIGNATION</th><th>JOINING DATE</th><th>SALARY</th><th>ACTIONS</th>
+          </tr></thead>
+          <tbody>
+            <tr *ngFor="let emp of filteredEmployees; trackBy: trackById">
+              <td><div class="person-cell"><div class="person-avatar">{{ emp.name.charAt(0).toUpperCase() }}</div>
+                <div><strong>{{ emp.name }}</strong><small>{{ emp.email }}</small></div></div></td>
+              <td><span class="employee-code">{{ emp.employeeId }}</span></td>
+              <td><span class="department-tag">{{ emp.department }}</span></td>
+              <td>{{ emp.designation }}</td>
+              <td>{{ emp.joiningDate | date:'dd MMM yyyy' }}</td>
+              <td class="salary-cell">{{ emp.salary | currency:'INR':'symbol':'1.0-0' }}</td>
+              <td><div class="actions">
+                <button class="icon-btn edit" title="Edit employee" (click)="editEmployee(emp)">✎</button>
+                <button class="icon-btn delete" title="Delete employee" (click)="deleteEmployee(emp._id)">⌫</button>
+              </div></td>
+            </tr>
+            <tr *ngIf="filteredEmployees.length === 0">
+              <td colspan="7" class="empty-state"><div class="empty-icon">♙</div>
+                <strong>No employees found</strong><span>Add an employee or change your search filters.</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-footer">Showing <strong>{{ filteredEmployees.length }}</strong> of {{ employees.length }} employees</div>
+    </section>
+    <footer>© 2027 EmployWise · Employee Management System</footer>
+  </main>
+</div>
+
+<div class="modal-backdrop" *ngIf="showForm" (click)="cancelForm()">
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="form-title" (click)="$event.stopPropagation()">
+    <div class="modal-heading"><div><div class="eyebrow">EMPLOYEE DETAILS</div>
+      <h2 id="form-title">{{ editing ? 'Update Employee' : 'Add New Employee' }}</h2>
+      <p>Enter the employee information below.</p></div>
+      <button class="close-btn" (click)="cancelForm()" aria-label="Close">×</button>
+    </div>
+    <div class="notice error" *ngIf="error">{{ error }}</div>
+    <form #employeeForm="ngForm" (ngSubmit)="saveEmployee()">
+      <div class="form-grid">
+        <label>Employee ID<input name="employeeId" [(ngModel)]="employee.employeeId" required placeholder="EMP001" [disabled]="editing"></label>
+        <label>Full Name<input name="name" [(ngModel)]="employee.name" required minlength="2" placeholder="Enter full name"></label>
+        <label>Email Address<input name="email" type="email" [(ngModel)]="employee.email" required email placeholder="name@example.com"></label>
+        <label>Phone Number<input name="phone" [(ngModel)]="employee.phone" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit number"></label>
+        <label>Department<select name="department" [(ngModel)]="employee.department" required>
+          <option *ngFor="let d of departments" [value]="d">{{ d }}</option>
+        </select></label>
+        <label>Designation<input name="designation" [(ngModel)]="employee.designation" required placeholder="e.g. Software Engineer"></label>
+        <label>Monthly Salary (₹)<input name="salary" type="number" [(ngModel)]="employee.salary" required min="0" placeholder="35000"></label>
+        <label>Joining Date<input name="joiningDate" type="date" [(ngModel)]="employee.joiningDate" required></label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="secondary-btn" (click)="cancelForm()">Cancel</button>
+        <button type="submit" class="primary-btn" [disabled]="employeeForm.invalid">
+          {{ editing ? 'Save Changes' : 'Add Employee' }}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
