@@ -1,9 +1,12 @@
+
 {
   "version": 2,
   "buildCommand": "npm run build",
-  "outputDirectory": "frontend/employee-management/dist/employee-management/browser",
+  "outputDirectory": "frontend/employee-management/dist/employee-management",
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/[...path]" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
   ]
 }
